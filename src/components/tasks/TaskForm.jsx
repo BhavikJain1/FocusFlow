@@ -8,6 +8,7 @@ const TaskForm = () => {
   const [subject, setSubject] = useState('');
   const [deadline, setDeadline] = useState('');
   const [priority, setPriority] = useState('medium');
+  const [error, setError] = useState('');
   
   // Advanced React Concept: useRef to auto-focus the input
   const titleInputRef = useRef(null);
@@ -21,25 +22,31 @@ const TaskForm = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setError('');
     if (!title.trim()) return;
 
-    await addTask({
-      title,
-      type,
-      subject: subject || 'General',
-      deadline,
-      priority
-    });
+    try {
+      await addTask({
+        title,
+        type,
+        subject: subject || 'General',
+        deadline,
+        priority
+      });
 
-    setTitle('');
-    setType('study');
-    setSubject('');
-    setDeadline('');
-    setPriority('medium');
-    
-    // Auto-focus back to the title input after successful submission
-    if (titleInputRef.current) {
-      titleInputRef.current.focus();
+      setTitle('');
+      setType('study');
+      setSubject('');
+      setDeadline('');
+      setPriority('medium');
+      
+      // Auto-focus back to the title input after successful submission
+      if (titleInputRef.current) {
+        titleInputRef.current.focus();
+      }
+    } catch (err) {
+      console.error("Task creation failed:", err);
+      setError(err.message || "Failed to add task. Check console for details.");
     }
   };
 
@@ -47,6 +54,11 @@ const TaskForm = () => {
     <div className="bg-slate-900 rounded-xl p-6 border border-slate-800 shadow-lg">
       <h2 className="text-xl font-semibold text-white mb-4">Add New Task</h2>
       <form onSubmit={handleSubmit} className="space-y-4">
+        {error && (
+          <div className="bg-red-950/50 border border-red-900 text-red-400 px-4 py-3 rounded relative text-sm" role="alert">
+            <span className="block sm:inline">{error}</span>
+          </div>
+        )}
         <div>
           <label className="block text-sm font-medium text-slate-300 mb-1">Title</label>
           <input
